@@ -29,7 +29,7 @@ Designed for a **90-minute session**, with 80 minutes of hands-on work and a 10-
 | [**4. Supervisor orchestration**](docs/04-supervisor/START_HERE.md) | A supervisor coordinating specialist agents within an incident-processing workflow | [Shared lab](lab/) | [Solution](solutions/04-supervisor/) |
 | [**5. AI governance**](docs/05-ai-governance/START_HERE.md) | Project rules in `AGENTS.md` that guide an AI coding assistant and support code and prompt audits | [Shared lab](lab/) | Documentation only |
 | [**6. Human gate + tracing**](docs/06-hitl-observability/START_HERE.md) | Human approval for escalation and OpenTelemetry traces of agent execution | [Run + read](solutions/06-hitl-observability/) | [Solution](solutions/06-hitl-observability/) |
-| [**7. Remote agents (A2A)**](docs/07-a2a/START_HERE.md) | Impact assessment delegated to a remote agent over A2A | [Main app](solutions/07-a2a/multi-agent-system/) + [remote agent](solutions/07-a2a/remote-a2a-agent/) | [Solution](solutions/07-a2a/) |
+| [**7. Remote agents (A2A)**](docs/07-a2a/START_HERE.md) | Impact assessment delegated over A2A; [optional WildFly runtime](docs/07-a2a/START_HERE.md#optional-wildfly-impact-agent) | [Main app](solutions/07-a2a/multi-agent-system/) + [remote agent](solutions/07-a2a/remote-a2a-agent/) | [Solution](solutions/07-a2a/) |
 | [**8. Quality loop (bonus)**](docs/08-quarkus-flow/START_HERE.md) | A declarative `@LoopAgent` that drafts, critiques, and revises a report within three iterations; optional builder comparison | [Start lab](solutions/08-quarkus-flow/lab/) | [Solution](solutions/08-quarkus-flow/) |
 
 Work through the guides in order. Exercises 1–4 share the root `lab/` project; Exercises 2 and 3 use their reference solutions for end-to-end checks. Exercise 5 audits the current lab, Exercises 6 and 7 use runnable solutions, and Exercise 8 has a separate starter.
@@ -142,3 +142,21 @@ Choose `part3/solution` for completed code. Keep that folder through Exercises 1
 - **Docker or Podman running** for Quarkus Dev Services, including PostgreSQL, observability services, and Part 2's Kafka broker
 
 Quarkus and extension dependencies are declared in each project's `pom.xml`. See the [setup guide](docs/index.md#prerequisites) for Java and Maven installation instructions.
+
+## Quarkus 4 compatibility monitoring
+
+The workshop's current runtime remains **Quarkus 3.40.1.2 with the Quarkus MCP Server extension** (`io.quarkiverse.mcp:quarkus-mcp-server-http`). Quarkiverse maintains that extension; it is not a separate runtime.
+
+The [Quarkus 4 MCP compatibility workflow](https://github.com/danieloh30/agentic-ai-java-workshop/actions/workflows/quarkus4-readiness.yml) runs daily at **06:30 America/New_York**, after Dependabot's scheduled 06:00 check. It also supports **Run workflow** and runs for relevant dependency/monitor PRs.
+
+It checks out the exact head commit of [draft migration PR #418](https://github.com/danieloh30/agentic-ai-java-workshop/pull/418) in an isolated directory. It selects the latest stable Quarkus 4 and MCP Server releases, then prefers the latest stable LangChain4j extension whose declared Quarkus baseline is compatible; if only a compatible preview is available, the report explicitly identifies it. Both Part 2 lab and solution must run their full test suites, including successful MCP discovery/execution tests, before reporting `COMPATIBLE`.
+
+Open the run's **Summary** or download its artifact for the candidate versions, migration commit, candidate POMs, Maven logs, and JUnit results. `BLOCKED` identifies the known removed Jackson-customizer API; `REGRESSION` identifies a different test/build failure; `ERROR` identifies missing evidence or infrastructure/monitor failures. Daily/manual checks fail while blocked and turn green only when both suites pass. Relevant PR checks allow the known upstream blocker while validating the monitor; their summary still says `BLOCKED`, and unexpected regressions/errors still fail.
+
+The monitor does not change `main`, update PR #418, or auto-merge an upgrade. Clearing this MCP blocker still requires validation of the rest of the workshop, including A2A and Flow, and review of any preview dependencies. Retire or retarget the monitor after the full migration is merged.
+
+Run the monitor's safeguard tests locally without a model key, Maven, or containers:
+
+```bash
+python3 -m unittest discover -s scripts -p 'quarkus4_readiness_test.py' -v
+```

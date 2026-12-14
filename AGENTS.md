@@ -110,7 +110,11 @@ solutions/
 
 Exercise 5 is documentation-only and uses `lab/AGENTS.md`; its solution folder contains only a README.
 
+**Exercise 7 optional WildFly subsection:** `solutions/07-a2a/wildfly-impact-agent/` hosts the remote impact specialist on WildFly with LangChain4j CDI. It is a standalone WAR, not a Quarkus project. Keep its `@Agent` interface and `@RegisterSimpleAgent` CDI registration; the supplied servlet is transport only. `run.sh` supports Podman/Docker on host port 8888, replacing the Quarkus remote service while retaining the caller on 8080. Run `python3 smoke.py` for the actual container/CDI/A2A round trip with a scripted local model. WildFly tests use JUnit and container verification, rather than `@QuarkusTest`. Do not apply Quarkus Maven plugins or Panache to this module.
+
 **Current Part 2 (Exercises 9–14):** use `part2/lab/` for all six cumulative labs, or `part2/solution/` for the completed application. One Quarkus dev-mode session exposes Planning/MCP, Memory, Voting, and Events/Replay dashboard modes. The core path never resets files or switches projects. Dev-mode schema `update` and idempotent `IncidentSeed` preserve records across hot reload. All Part 2 source lives in these shared projects; there are no standalone Part 2 exercise folders under `solutions/`. Exercise timeboxes are 15 + 10 + 10 + 15 + 10 + 15 = 75 minutes.
+
+**Quarkus 4 compatibility monitor:** `.github/workflows/quarkus4-readiness.yml` probes both Part 2 projects from the exact head of draft #418 daily at 06:30 America/New_York. `scripts/quarkus4_readiness.py` resolves released candidates and modifies only an isolated Quarkus 4 checkout. Keep `main` on its tested runtime until the full migration is validated. A passing Part 2 probe is not full-workshop upgrade approval. Monitor safeguards use standard-library Python unit tests; no agent/tool logic is changed by this workflow.
 
 ---
 
